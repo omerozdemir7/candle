@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultra-Realistic Candle Flame</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: radial-gradient(ellipse at center, #1a1a1a 0%, #000000 100%);
+            overflow: hidden;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .scene {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            filter: blur(0.5px);
+        }
+
+        .candle-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            /* Yüksekliği kaldırıldı, artık içeriğe göre ayarlanacak */
+            z-index: 10;
+        }
+
+        /* --- DÜZELTME 1: HİZALAMA --- */
+        /* Tüm parçaları 'candle-container' içinde doğru konuma yerleştiriyoruz */
+
+        .candle {
+            position: relative; /* Bu ana temel olacak */
+            width: 50px;
+            height: 200px;
+            margin: 0 auto; /* Yatayda ortala */
+            background: linear-gradient(to right, #e0a040, #f0d080, #e0a040);
+            border-radius: 3px;
+            box-shadow:
+                inset -8px 0 12px rgba(0, 0, 0, 0.3),
+                inset 2px 0 2px rgba(255, 255, 255, 0.1);
+        }
+
+        .candle:before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 28px;
+            height: 16px;
+            background: #e0a040;
+            border-radius: 50% 50% 0 0;
+            box-shadow: inset 0 -3px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .wick {
+            position: absolute;
+            top: -15px; /* Mumun üstünden 15px yukarıda */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 3px;
+            height: 15px;
+            background: #333;
+            border-radius: 2px;
+            z-index: 5;
+        }
+
+        .flame-container {
+            position: absolute;
+            top: -130px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 120px;
+            z-index: 15;
+            filter: blur(0.8px);
+        }
+
+        .flame {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top,
+                    rgba(255, 60, 0, 0.9) 0%, /* Deeper red-orange at base */
+                    rgba(255, 120, 0, 0.9) 30%,
+                    rgba(255, 190, 0, 0.8) 60%,
+                    rgba(255, 255, 200, 0.7) 100%); /* Softer white-yellow at top */
+            border-radius: 50% 50% 20% 20%;
+            box-shadow:
+                0 0 25px rgba(255, 90, 0, 0.7), /* Stronger outer red glow */
+                0 0 45px rgba(255, 140, 0, 0.5), /* Stronger middle orange glow */
+                0 0 70px rgba(255, 255, 200, 0.3); /* Stronger inner yellow glow */
+            animation: flicker 3s ease-in-out infinite alternate;
+            transform-origin: bottom center;
+            opacity: 0.9;
+        }
+
+        .flame-inner {
+            position: absolute;
+            top: 15%; /* Moved slightly down to show more outer flame */
+            left: 20%;
+            width: 60%; /* Wider inner flame */
+            height: 50%;
+            background: linear-gradient(to top,
+                    rgba(255, 255, 255, 0.95) 0%, /* Whiter core */
+                    rgba(255, 255, 220, 0.8) 50%,
+                    transparent 100%);
+            border-radius: 50% 50% 20% 20%;
+            filter: blur(2.5px); /* Slightly more blur for a softer core */
+            animation: inner-flicker 2.5s ease-in-out infinite alternate;
+        }
+
+        .glow {
+            position: absolute;
+            top: -130px; /* Alevin etrafında ortalandı */
+            left: 50%;
+            transform: translate(-50%, -50%); /* Tam ortala */
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle,
+                    rgba(255, 120, 0, 0.15) 0%,
+                    rgba(255, 80, 0, 0.05) 50%,
+                    transparent 70%);
+            border-radius: 50%;
+            animation: pulse 4s ease-in-out infinite alternate;
+            z-index: 1;
+        }
+
+        .wax-glow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50px;
+            background: radial-gradient(ellipse at center,
+                    rgba(255, 170, 0, 0.3) 0%,
+                    transparent 70%);
+            border-radius: 3px;
+            animation: wax-pulse 5s ease-in-out infinite;
+        }
+
+        .melt {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            height: 12px; /* Slightly thicker initial melt */
+            background: linear-gradient(to bottom,
+                    rgba(240, 208, 128, 0.9),
+                    rgba(224, 160, 64, 0.7));
+            border-radius: 0 0 40% 40% / 0 0 10px 10px; /* More organic, drippy top */
+            animation: melt-anim 15s ease-in-out infinite alternate; /* Slower, smoother animation */
+        }
+
+        .melt::after { /* Simulate a single drip */
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 20%;
+            width: 8px;
+            height: 15px;
+            background: rgba(224, 160, 64, 0.7);
+            border-radius: 50%;
+            transform: rotate(15deg);
+            opacity: 0.8;
+            filter: blur(0.5px);
+            animation: drip-anim 5s ease-in-out infinite;
+        }
+
+        @keyframes drip-anim {
+            0%, 100% { transform: translateY(0) scale(1) rotate(15deg); opacity: 0.8; }
+            50% { transform: translateY(5px) scale(0.9) rotate(10deg); opacity: 0.5; }
+        }
+
+        .plate {
+            position: absolute;
+            bottom: -20px; /* Mumun altından 20px aşağıda */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 20px;
+            background: radial-gradient(ellipse at center,
+                    rgba(50, 50, 50, 0.9) 0%,
+                    rgba(80, 80, 80, 0.7) 50%,
+                    rgba(30, 30, 30, 0.9) 100%);
+            border-radius: 50%;
+            box-shadow:
+                0 10px 25px rgba(0, 0, 0, 0.5),
+                inset 0 2px 5px rgba(255, 255, 255, 0.1);
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float-up linear forwards;
+            z-index: 20;
+            filter: blur(0.5px);
+        }
+
+        .ember {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: ember-float linear forwards;
+            z-index: 20;
+            filter: blur(0.3px);
+        }
+
+        .smoke {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: smoke-float linear forwards;
+            z-index: 5; /* Alevin arkasında ama mumun önünde */
+            opacity: 0.6;
+            filter: blur(1px);
+        }
+
+        /* Keyframes (Animasyonlar) - Değişiklik yok */
+        @keyframes flicker {
+            0%, 100% { transform: scale(1, 1) translateX(0) skewX(0); height: 120px; opacity: 0.9; }
+            10% { transform: scale(0.98, 1.02) translateX(1px) skewX(0.5deg); } 
+            20% { transform: scale(1.02, 0.98) translateX(-1.5px) skewX(-1deg); height: 119px; } 
+            30% { transform: scale(0.99, 1.01) translateX(0.5px) skewX(0.2deg); } 
+            40% { transform: scale(1.01, 0.99) translateX(-1px) skewX(-0.5deg); height: 121px; opacity: 1; } 
+            50% { transform: scale(0.995, 1.005) translateX(1.5px) skewX(0.7deg); } 
+            60% { transform: scale(1.015, 0.985) translateX(-0.5px) skewX(-0.2deg); height: 118px; } 
+            70% { transform: scale(0.985, 1.015) translateX(1px) skewX(0.6deg); opacity: 0.8; } 
+            80% { transform: scale(1.02, 0.98) translateX(-1.5px) skewX(-1.2deg); height: 120px; } 
+            90% { transform: scale(0.98, 1.02) translateX(0.8px) skewX(0.4deg); } 
+        }
+        @keyframes inner-flicker {
+            0%, 100% { transform: scale(1, 1); opacity: 0.8; }
+            50% { transform: scale(1.2, 0.8); opacity: 1; }
+        }
+        @keyframes pulse {
+            0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0.3; filter: brightness(1); }
+            50% { transform: translate(-50%, -50%) scale(1.1); opacity: 0.4; filter: brightness(1.2); }
+            100% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.2; filter: brightness(0.9); }
+        }
+        @keyframes wax-pulse {
+            0%, 100% { opacity: 0.2; } /* Reduced opacity range */
+            50% { opacity: 0.4; }
+        }
+        @keyframes melt-anim {
+            0%, 100% { height: 12px; border-radius: 0 0 40% 40% / 0 0 10px 10px; }
+            25% { height: 13px; border-radius: 0 0 42% 38% / 0 0 11px 9px; } /* Reduced height variation */
+            50% { height: 11px; border-radius: 0 0 38% 42% / 0 0 9px 11px; } /* Reduced height variation */
+            75% { height: 12.5px; border-radius: 0 0 41% 39% / 0 0 10.5px 9.5px; } /* Reduced height variation */
+        }
+        @keyframes float-up {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0.2); opacity: 0; }
+        }
+        @keyframes ember-float {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; filter: brightness(1); background-color: hsla(20, 100%, 65%, 0.9); }
+            50% { filter: brightness(1.8); opacity: 0.9; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0.05); opacity: 0; filter: brightness(0.2); background-color: hsla(0, 100%, 40%, 0); }
+        }
+        @keyframes smoke-float {
+            0% { transform: translate(0, 0) scale(1); opacity: 0.2; filter: blur(1px); }
+            50% { transform: translate(var(--tx-half, calc(var(--tx) / 2)), var(--ty-half, calc(var(--ty) / 2))) scale(2); opacity: 0.1; filter: blur(2.5px); }
+            100% { transform: translate(var(--tx), var(--ty)) scale(3.5); opacity: 0; filter: blur(4px); }
+        }
+
+        .blur-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, transparent 60%, rgba(0, 0, 0, 0.7) 100%);
+            z-index: 30;
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="scene">
+        <div class="blur-overlay"></div>
+        
+        <div class="candle-container">
+            <div class="glow"></div> <div class="flame-container">
+                <div class="flame">
+                    <div class="flame-inner"></div>
+                </div>
+            </div>
+            <div class="wick"></div>
+            <div class="candle">
+                <div class="wax-glow"></div>
+                <div class="melt"></div>
+            </div>
+            <div class="plate"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const scene = document.querySelector('.scene');
+            const flameContainer = document.querySelector('.flame-container');
+
+            // Create particles continuously
+            function createParticles() {
+                // Embers (Kıvılcımlar)
+                if (Math.random() > 0.3) {
+                    const ember = document.createElement('div');
+                    ember.className = 'ember';
+
+                    const size = Math.random() * 2 + 1; // Slightly smaller embers
+                    ember.style.width = `${size}px`;
+                    ember.style.height = `${size}px`;
+
+                    const startX = (Math.random() * 20) - 10; // Closer to center
+                    ember.style.left = `calc(50% + ${startX}px)`;
+                    ember.style.bottom = '5px'; // Start closer to wick
+
+                    const tx = (Math.random() * 50) - 25;
+                    const ty = -(Math.random() * 120 + 40);
+                    ember.style.setProperty('--tx', `${tx}px`);
+                    ember.style.setProperty('--ty', `${ty}px`);
+
+                    const duration = Math.random() * 3 + 1.5;
+                    ember.style.animationDuration = `${duration}s`;
+
+                    const hue = 20 + Math.random() * 30; // More orange/red hues
+                    ember.style.backgroundColor = `hsla(${hue}, 100%, 65%, 0.9)`;
+                    ember.style.boxShadow = `0 0 ${size * 2 + 1}px hsla(${hue}, 100%, 70%, 0.8), inset 0 0 ${size}px #fff`; // Added inset white glow
+
+                    flameContainer.appendChild(ember);
+
+                    setTimeout(() => {
+                        ember.remove();
+                    }, duration * 1000);
+                }
+
+                // Smoke particles (Duman parçacıkları)
+                if (Math.random() > 0.6) { // More frequent smoke
+                    const smoke = document.createElement('div');
+                    smoke.className = 'smoke';
+
+                    const size = Math.random() * 20 + 10; // Larger smoke particles
+                    smoke.style.width = `${size}px`;
+                    smoke.style.height = `${size}px`;
+
+                    const startX = (Math.random() * 30) - 15; // Closer to flame center
+                    smoke.style.left = `calc(50% + ${startX}px)`;
+                    smoke.style.bottom = '15px'; // Start slightly above the wick
+
+                    const tx = (Math.random() * 120) - 60; // Wider horizontal drift
+                    const ty = -(Math.random() * 250 + 150); // Higher float
+                    smoke.style.setProperty('--tx', `${tx}px`);
+                    smoke.style.setProperty('--ty', `${ty}px`);
+                    smoke.style.setProperty('--tx-half', `${tx / 2}px`);
+                    smoke.style.setProperty('--ty-half', `${ty / 2}px`);
+
+                    const duration = Math.random() * 12 + 6; // Longer duration
+                    smoke.style.animationDuration = `${duration}s`;
+
+                    const lightness = 20 + Math.random() * 20; // Darker smoke
+                    smoke.style.backgroundColor = `hsla(0, 0%, ${lightness}%, 0.2)`; // Lower opacity
+                    smoke.style.filter = `blur(${Math.random() * 2 + 1}px)`; // Varied blur
+
+                    flameContainer.appendChild(smoke);
+
+                    setTimeout(() => {
+                        smoke.remove();
+                    }, duration * 1000);
+                }
+
+                // Tiny sparks (Minik parçacıklar)
+                if (Math.random() > 0.8) {
+                    const spark = document.createElement('div');
+                    spark.className = 'particle';
+
+                    const size = Math.random() * 2 + 0.5;
+                    spark.style.width = `${size}px`;
+                    spark.style.height = `${size}px`;
+
+                    const startX = (Math.random() * 20) - 10;
+                    spark.style.left = `calc(50% + ${startX}px)`;
+                    spark.style.bottom = '5px';
+
+                    const tx = (Math.random() * 40) - 20;
+                    const ty = -(Math.random() * 80 + 20);
+                    spark.style.setProperty('--tx', `${tx}px`);
+                    spark.style.setProperty('--ty', `${ty}px`);
+
+                    const duration = Math.random() * 1 + 0.5;
+                    spark.style.animationDuration = `${duration}s`;
+
+                    spark.style.backgroundColor = `hsla(50, 100%, 70%, 0.9)`;
+                    spark.style.boxShadow = `0 0 ${size * 3}px hsla(50, 100%, 80%, 0.8)`;
+
+                    flameContainer.appendChild(spark);
+
+                    setTimeout(() => {
+                        spark.remove();
+                    }, duration * 1000);
+                }
+            }
+
+            // Start particle systems
+            setInterval(createParticles, 50);
+
+            // Dynamic flame intensity variation
+            function varyFlameIntensity() {
+                const flame = document.querySelector('.flame');
+                const intensity = 0.8 + Math.random() * 0.4;
+                flame.style.opacity = intensity;
+
+                const innerFlame = document.querySelector('.flame-inner');
+                innerFlame.style.opacity = intensity + 0.1;
+
+                setTimeout(varyFlameIntensity, 100 + Math.random() * 400);
+            }
+
+            varyFlameIntensity();
+
+            // Dynamic wax melting effect
+            function animateWax() {
+                const melt = document.querySelector('.melt');
+                const height = 5 + Math.random() * 8;
+                melt.style.height = `${height}px`;
+
+                setTimeout(animateWax, 1000 + Math.random() * 3000);
+            }
+
+            animateWax();
+        });
+    </script>
+</body>
+
+</html>
